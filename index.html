@@ -1,23 +1,2674 @@
-<!DOCTYPE html>
-<html lang="en-us">
-    <head>
-        <meta charset="UTF-8">
-        <title>
-            HTML Template
-        </title>
-        <link href="style.css" rel="stylesheet" type="text/css">
-    </head>
-    <body>
-        <header>
-            <h1> 
-                HTML Template
-            </h1>
-        </header>
-        <nav>
-        </nav>
-        <main>
-        </main>
-        <footer>
-        </footer>
-    </body>
-</html>
+  <!DOCTYPE html>
+  <html>
+  <head>
+  <meta charset="UTF-8">
+  <title>ICARUS Prototype</title>
+  
+  <style>
+  
+  body{
+      margin:0;
+      background:black;
+      overflow:hidden;
+  
+      display:flex;
+      justify-content:center;
+      align-items:center;
+  
+      width:100vw;
+      height:100vh;
+  
+      user-select:none;
+      -webkit-user-select:none;
+  }
+  
+  /* Disable double click */
+  #background{
+      object-fit:fill;
+      display:block;
+  
+      -webkit-user-drag:none;
+      user-select:none;
+      -webkit-user-select:none;
+      pointer-events:none;
+  }
+      
+  #scene{
+  
+      position:relative;
+  
+      aspect-ratio:16 / 9;
+  
+      width:min(100vw, calc(100vh * 16 / 9));
+      height:min(100vh, calc(100vw * 9 / 16));
+  
+  }
+  
+  #background,
+  #hotspots{
+  
+      position:absolute;
+      inset:0;
+  
+      width:100%;
+      height:100%;
+  
+  }
+  
+  #background{
+  
+      object-fit:fill;
+      display:block;
+  
+  }
+  
+  .hotspot{
+      fill:rgba(0,255,255,0);
+      stroke:rgba(255,255,255,0);
+      cursor:pointer;
+      transition:.15s;
+  }
+  
+  .hotspot:hover{
+      /* fill:rgba(0,255,255,.12); */
+      stroke:rgba(255,255,255,.8);
+      stroke-width:4;
+  }
+  
+  #tooltip{
+      position:fixed;
+  
+      display:none;
+  
+      background:rgba(0,0,0,.9);
+      color:white;
+  
+      padding:6px 10px;
+  
+      border-radius:4px;
+  
+      pointer-events:none;
+  }
+  
+  #message{
+  
+      position:fixed;
+  
+      bottom:30px;
+      left:50%;
+  
+      transform:translateX(-50%);
+  
+      background:rgba(0,0,0,.8);
+  
+      color:white;
+  
+      padding:12px 20px;
+  
+      border-radius:6px;
+  
+      display:none;
+  }
+  
+  #fade{
+      position:fixed;
+      inset:0;
+  
+      background:black;
+  
+      opacity:0;
+  
+      pointer-events:none;
+  
+      transition:.5s;
+  }
+  
+  /* VFX */
+  #lights{
+  
+      position:absolute;
+      inset:0;
+  
+      pointer-events:none;
+  
+      z-index:1;
+  
+      box-shadow:
+          inset 0 0 400px
+          rgba(0,0,0,.4);
+  }
+  
+  .light{
+  
+      position:absolute;
+  
+      transform:
+          translate(-50%,-50%);
+  
+      border-radius:50%;
+  
+      pointer-events:none;
+  
+      mix-blend-mode:screen;
+  
+  }
+  
+  /* UI */
+  
+  .uiButton{
+  
+      position:absolute;
+  
+      background:
+          rgba(5,5,5,.85);
+  
+      color:
+          rgba(220,220,220,.9);
+  
+      border:
+          1px solid
+          rgba(255,255,255,.08);
+  
+      padding:
+          14px 28px;
+  
+      font-size:15px;
+  
+      letter-spacing:3px;
+  
+      text-transform:uppercase;
+  
+      cursor:pointer;
+  
+      transition:
+          .2s;
+  
+      backdrop-filter:
+          blur(4px);
+  
+      box-shadow:
+          0 0 20px
+          rgba(0,0,0,.4);
+  
+  }
+  
+  .uiButton:hover{
+  
+      background:
+          rgba(20,20,20,.95);
+  
+      border-color:
+          rgba(255,255,255,.25);
+  
+      color:white;
+  
+      transform:
+          translateY(-1px);
+  
+  }
+  
+  .uiButton:active{
+  
+      transform:
+          translateY(1px);
+  
+  }
+  
+  .uiInput{
+  
+      position:absolute;
+  
+      background:
+          rgba(0,0,0,0);
+  
+      color: white;
+  
+      border: none;
+  
+      padding:
+          11px 15px;
+  
+      font-size:
+          18px;
+  
+      font-family:
+          "JetBrains Mono",
+          monospace;
+  
+      text-align:center;
+  
+      outline:none;
+  
+      box-sizing:border-box;
+  
+  }
+  
+  #output{
+  
+      position:absolute;
+  
+      display:none;
+  
+      transform:
+          translate(-50%,-50%);
+  
+      background:
+          rgba(0,0,0,0);
+  
+      color:white;
+  
+      padding:12px 20px;
+  
+      font-size:
+          18px;
+  
+      font-family:
+          "JetBrains Mono",
+          monospace;
+  
+      border: none;
+  
+      text-align:center;
+  
+      pointer-events:none;
+  }
+  
+  /* ======================
+     MAIN MENU
+  ====================== */
+  
+  #mainMenu{
+    border: none;
+  
+      position:absolute;
+      inset:0;
+  
+      z-index:50;
+  
+      display:flex;
+      justify-content:center;
+      align-items:center;
+  
+      pointer-events:none;
+  
+      background:
+          linear-gradient(
+              to bottom,
+              rgba(0,0,0,.15),
+              rgba(0,0,0,.45)
+          );
+  }
+  
+  #menuCenter{
+  
+      text-align:center;
+  
+      pointer-events:auto;
+  }
+  
+  #menuCenter h1{
+  
+      margin:0;
+  
+      color:white;
+  
+      font-size:clamp(70px,8vw,150px);
+  
+      font-weight:200;
+  
+      letter-spacing:.8em;
+  
+      text-indent:.8em;
+  
+      text-shadow:
+          0 0 30px
+          rgba(255,255,255,.08);
+  }
+  
+  #subtitle{
+  
+      margin-top:15px;
+  
+      color:
+          rgba(255,255,255,.45);
+  
+      font-size:11px;
+  
+      letter-spacing:4px;
+  
+      text-transform:uppercase;
+  
+      line-height:1.7;
+  }
+  
+  #startButton{
+  
+      margin-top:60px;
+  
+      background:
+          rgba(0,0,0,.3);
+  
+      color:white;
+  
+      border:
+          1px solid
+          rgba(255,255,255,.15);
+  
+      padding:
+          16px 50px;
+  
+      font-size:14px;
+  
+      letter-spacing:6px;
+  
+      cursor:pointer;
+  
+      transition:.2s;
+  
+      backdrop-filter:
+          blur(6px);
+  }
+  
+  #startButton:hover{
+  
+      border-color:
+          rgba(180,220,255,.8);
+  
+      background:
+          rgba(180,220,255,.05);
+  
+      box-shadow:
+          0 0 30px
+          rgba(180,220,255,.1);
+  }
+  
+  /* vertical lock line */
+  
+  #menuCenter::after{
+  
+      content:"";
+  
+      display:block;
+  
+      width:1px;
+  
+      height:160px;
+  
+      margin:35px auto 0 auto;
+  
+      background:
+          linear-gradient(
+              transparent,
+              rgba(255,255,255,.15),
+              transparent
+          );
+  }
+  
+  /* ======================
+     STATUS TICKER
+  ====================== */
+  
+  #ticker{
+  
+      position:absolute;
+  
+      left:0;
+      right:0;
+      bottom:0;
+  
+      height:42px;
+  
+      overflow:hidden;
+  
+      border-top:
+          1px solid
+          rgba(255,255,255,.06);
+  
+      background:
+          rgba(0,0,0,.25);
+  
+      backdrop-filter:
+          blur(6px);
+  }
+  
+  #tickerText{
+  
+      position:absolute;
+  
+      white-space:nowrap;
+  
+      line-height:42px;
+  
+      color:
+          rgba(255,255,255,.4);
+  
+      font-size:11px;
+  
+      letter-spacing:3px;
+  
+      animation:
+          tickerMove 40s linear infinite;
+  }
+  
+  @keyframes tickerMove{
+  
+      from{
+          transform:
+              translateX(100%);
+      }
+  
+      to{
+          transform:
+              translateX(-100%);
+      }
+  }
+  
+/* ======================
+   SCANLINES
+====================== */
+
+#mainMenu::after{
+
+    content:"";
+
+    position:absolute;
+    inset:0;
+
+    pointer-events:none;
+
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(255,255,255,.02) 0px,
+            rgba(255,255,255,.02) 1px,
+            transparent 2px,
+            transparent 4px
+        );
+
+    opacity:.4;
+}
+
+/* Moving scan bar */
+
+#scanline{
+
+    position:absolute;
+
+    left:0;
+    right:0;
+
+    height:150px;
+
+    pointer-events:none;
+
+    background:
+        linear-gradient(
+            to bottom,
+            transparent,
+            rgba(255,255,255,.03),
+            rgba(255,255,255,.08),
+            rgba(255,255,255,.03),
+            transparent
+        );
+
+    mix-blend-mode:screen;
+
+    animation:
+        scanMove 8s linear infinite;
+
+    z-index:999;
+}
+
+@keyframes scanMove{
+
+    from{
+        transform:
+            translateY(-200px);
+    }
+
+    to{
+        transform:
+            translateY(100vh);
+    }
+
+}
+
+#mainMenu{
+
+    animation:
+        menuFlicker 12s infinite;
+}
+
+@keyframes menuFlicker{
+
+    0%,96%,100%{
+        filter:brightness(1);
+    }
+
+    97%{
+        filter:brightness(.85);
+    }
+
+    98%{
+        filter:brightness(1.1);
+    }
+
+    99%{
+        filter:brightness(.9);
+    }
+}
+
+#audioUnlock{
+
+    position:fixed;
+    inset:0;
+
+    z-index:99999;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:black;
+
+    color:white;
+
+    font-size:18px;
+    letter-spacing:6px;
+
+    cursor:pointer;
+}
+      
+  </style>
+  </head>
+  
+  
+  <body>
+  <div id="audioUnlock">
+    CLICK TO ESTABLISH CONNECTION.
+  </div>
+  
+  <div id="scene">
+  
+      <img
+          id="background"
+      >
+      <div id="mainMenu">
+        <div id="menuCenter">
+          <div id="scanline"></div>
+    
+            <h1>ICARUS</h1>
+    
+            <div id="subtitle">
+                International Center for Advanced
+                Relativistic Unified Systems
+            </div>
+    
+            <button id="startButton">
+                START
+            </button>
+    
+        </div>
+    
+        <div id="ticker">
+            <div id="tickerText">
+                REACTOR NETWORK OFFLINE •
+                EMERGENCY POWER ACTIVE •
+                CONTAINMENT STATUS UNKNOWN •
+                LAST CONTACT: 17 YEARS AGO •
+                SIGNAL ORIGIN UNKNOWN •
+                REACTOR NETWORK OFFLINE •
+                EMERGENCY POWER ACTIVE •
+                CONTAINMENT STATUS UNKNOWN •
+            </div>
+        </div>
+    
+    </div>
+  
+      <div id="lights"></div>
+      
+      <svg
+          id="hotspots"
+          viewBox="0 0 1920 1080"
+      </svg>
+  
+          <div id="output"></div>
+      <div id="ui">
+      </div>
+  </div>
+  
+  <div id="tooltip"></div>
+  <div id="fade"></div>
+  <div id="message"></div>
+  <script>
+  
+  /* ======================
+      SET UP
+  ===================== */
+  document.addEventListener("dblclick", e=>{
+      e.preventDefault();
+  });
+  
+  // Init sounds
+  const audio = {
+  
+      ambient:null,
+  
+      // Load assets
+      sounds:{
+        lamp_buzz:loadAudio("lamp_buzz"),
+        generator_on:loadAudio("generator_on"),
+        chink:loadAudio("chink"),
+        metal_creaks:loadAudio("metal_creaks"),
+        thud_echo:loadAudio("thud_echo"),
+        switch_click:loadAudio("switch"),
+        unlock:loadAudio("unlock"),
+        generator_start:loadAudio("generator_start"),
+        generator_fail:loadAudio("generator_fail"),
+        ethereal_ambience:loadAudio("ethereal_ambience"),
+        chime:loadAudio("chime"),
+        gate_open:loadAudio("gate_open"),
+        beep:loadAudio("beep"),
+        liquid_flow:loadAudio("liquid_flow"),
+        warning:loadAudio("warning"),
+      },
+      
+      settings: {
+    
+        masterVolume:1,
+    
+        ambientVolume:1,
+    
+        sfxVolume:1
+    }
+  };
+  function loadAudio(id){
+    return new Audio("assets/audio/" + id + ".mp3");
+  }
+  
+  /* ======================
+     SOUND MANAGEMENT
+  ====================== */
+  function playSound(name, volume = 1){
+      const s =
+          audio.sounds[name];
+  
+      if(!s) return;
+  
+      s.currentTime = 0;
+  
+      s.volume =
+  
+          volume *
+  
+          audio.settings.sfxVolume *
+  
+          audio.settings.masterVolume;
+  
+      s.play()
+          .catch(()=>{});
+  
+  }
+  const ambientPlayer = new Audio();
+  ambientPlayer.loop = true;
+  ambientPlayer.volume = audio.settings.ambientVolume * audio.settings.masterVolume;
+  function setAmbient(src){
+      if(
+          ambientPlayer.src.includes(src) || !src
+      ) return;
+  
+      ambientPlayer.src = src;
+  
+      ambientPlayer.play();
+  }
+  // Occasional ambient sounds
+  let ambientTimers = [];
+  function clearAmbientEvents(){
+      ambientTimers.forEach(
+          clearTimeout
+      );
+  
+      ambientTimers = [];
+  
+  }
+  function startAmbientEvents(list = []){
+  
+      clearAmbientEvents();
+  
+      list.forEach(event => {
+  
+          scheduleEvent(
+              event
+          );
+  
+      });
+  
+  }
+  function scheduleEvent(event){
+  
+      const delay =
+  
+          event.min +
+  
+          Math.random() *
+  
+          (event.max - event.min);
+  
+      const timer =
+  
+          setTimeout(() => {
+  
+              playSound(
+                  event.sound,
+                  event.volume || 1
+              );
+  
+              scheduleEvent(
+                  event
+              );
+  
+          }, delay);
+  
+      ambientTimers.push(
+          timer
+      );
+  
+  }
+  /* ======================
+     GAME STATE
+  ====================== */
+  let gameStarted = false;
+  const MENU_BACKGROUND =
+    "assets/graphics/rooms/menu.png";
+  document.getElementById("background").src =
+    MENU_BACKGROUND;
+  
+  const game = {
+  
+      currentRoom: "a12",
+      currentScene: "onGround",
+      // currentRoom: "elevator",
+      // currentScene: "main",
+  
+      flags: {
+  
+          emergencyPower:false,
+          
+          // A12 Flags
+          A12DoorUnlocked:false,
+          // Flywheel Flags
+          flywheelOn:false,
+      }
+  
+  };
+  
+  /* ======================
+     ROOMS
+  ====================== */
+  
+  const rooms = {
+  
+      a12: {
+  
+          scenes: {
+  
+              onGround: {
+                  ambient: "assets/audio/ambience.mp3",
+  
+                  image:
+                  "assets/graphics/rooms/00.png",
+                  
+                  buttons:[
+                      {
+                          text:"STAND UP",
+                  
+                          x:40,
+                          y:40,
+                  
+                          action:() =>
+                              gotoScene("mainOff")
+                      },
+                  ],
+  
+                  // VFX
+                  lights:[
+  
+                      {
+                          x:93,
+                          y:44,
+                          size:500,
+                          color:"rgba(255,180,80,0.05)",
+                          flicker:false
+                      }
+              
+                  ],
+              },
+              
+              mainOff: {
+                  ambient: "assets/audio/ambience.mp3",
+  
+                  image:
+                  "assets/graphics/rooms/01.png",
+  
+                  hotspots:[
+  
+                      {
+                          label:"Take a closer look",
+  
+                          points:
+                          "1746,437 1740,442 1742,546 1834,548 1834,437 1828,436",
+  
+                          action:() =>
+                              gotoScene("powerSwitch")
+                      },
+                  ],
+  
+                  // VFX
+                  lights:[
+  
+                      {
+                          x:93,
+                          y:44,
+                          size:200,
+                          color:"rgba(255,180,80,0.05)",
+                          flicker:false
+                      }
+              
+                  ],
+              },
+  
+              mainOn: {
+  
+                  image:
+                  "assets/graphics/rooms/03.png",
+  
+                  hotspots:[
+                          {
+                              label:"Try the door",
+  
+                              points:
+                              "1599,204 1623,219 1621,648 1573,649 1558,653 1551,673 1439,691 1429,699 1424,788 1316,778 1316,227 1316,224",
+                              
+                              action:() => {
+                                  if (!game.flags.A12DoorUnlocked) {
+                                      showText(
+                                          "Door locked."
+                                      );
+                                      playSound("chink");
+                                  } else {
+                                      playSound("switch_click");
+                                      gotoRoom("flywheel", "main");
+                                  }
+                              }
+                          },
+                          {
+                                  label:"Unlock Door",
+      
+                                  points:
+                                  "1235,461 1235,521 1235,522 1269,524 1272,519 1274,464 1270,461 1240,459",
+                                  action:() => {
+                                      if (!game.flags.A12DoorUnlocked) {
+                                          playSound("unlock");
+                                            setTimeout(() => {
+                                            game.flags.A12DoorUnlocked = true;
+                                            showText(
+                                                "Door unlocked."
+                                            );
+                                          }, 1000);
+                                      }
+                                  }
+                          },
+                  ],
+  
+                  lights:[
+  
+                      {
+                          x:76,
+                          y:14,
+                          size:200,
+                          color:"rgba(255,255,255,0.2)",
+                          flicker:true
+                      }
+              
+                  ],
+  
+                  rumble:0.1,
+                  
+                  // SFX
+                  ambient: "assets/audio/ventilation_ambience.ogg",
+                  ambientEvents:[
+                    {
+                        sound:"thud_echo",
+            
+                        min:30000,
+                        max:60000
+                    },
+            
+                    // {
+                    //     sound:"distantBang",
+            
+                    //     min:40000,
+                    //     max:120000
+                    // }
+            
+                  ]
+              },
+  
+              powerSwitch:{
+  
+                  image:
+                  "assets/graphics/rooms/02.png",
+  
+                  parent: "mainOff",
+                  
+                  hotspots:[
+  
+                      {
+                          label:"Flip Switch",
+  
+                          points:
+                          "1526,494 1630,492 1638,494 1640,500 1640,508 1634,517 1573,519 1577,529 1640,531 1644,535 1644,543 1644,655 1640,660 1632,660 1540,660 1532,655 1532,537 1538,531 1554,529 1550,519 1528,519 1520,514 1518,508 1520,500",
+  
+                          action:() => {
+                              if (!game.flags.emergencyPower) {
+                                  game.flags.emergencyPower = true;
+                                  gotoScene("mainOn", 6000);
+                                  // SFX
+                                  ambientPlayer.volume = 0;
+                                  playSound("switch_click");
+                                  setTimeout(() => {
+                                    playSound("generator_on");
+                                    rumble(2, 3000);
+                                    // Reset ambient volume(delay)
+                                    ambientPlayer.volume = audio.settings.ambientVolume * audio.settings.masterVolume;
+                                  }, 1000);
+                                  
+                                  showText(
+                                      "Emergency power restored."
+                                  );
+                              }
+                          }
+                      },
+                      
+                      {
+                          label:"Unlock Door",
+  
+                          points:
+                          "256,501 259,496 334,496 336,497 334,613 332,614 262,614 259,611",
+  
+                          action:() => {
+                            playSound("chink");
+                            showText(
+                                  "No power."
+                            );
+                          }
+                      },
+  
+                  ],
+              },
+          }
+  
+      },
+  
+      flywheel:{
+  
+          scenes:{
+  
+              main:{
+                  ambient: "assets/audio/ventilation_ambience.ogg",
+  
+                  image:
+                  "assets/graphics/rooms/10.png",
+  
+                  hotspots:[
+                    {
+                        label:"Try the door",
+    
+                        points:
+                        "1472,202 1504,167 1716,142 1749,175 1748,616 1723,632 1708,650 1698,670 1689,674 1490,652 1470,630",
+                        
+                        action:() => {
+                            if (!game.flags.flywheelOn) {
+                                showText(
+                                    "Door frozen."
+                                );
+                                playSound("chink");
+                            } else {
+                                // Kinda useless
+                                playSound("switch_click");
+                                gotoRoom("flywheel", "main");
+                            }
+                        }
+                    },  
+                    {
+                        label:"Examine flywheel",
+    
+                        points:
+                        "242,339 250,310 268,273 281,247 308,213 328,191 355,173 385,160 423,151 469,152 531,164 562,169 602,180 646,202 685,233 715,271 736,309 751,357 764,420 766,461 756,527 702,537 693,532 675,535 665,539 590,548 510,559 498,554 481,556 477,563 394,575 385,572 363,568 362,563 353,557 352,541 343,537 341,532 330,530 328,513 336,501 325,504 324,495 332,466 332,443 328,426 321,413 314,398 305,388 294,384 288,384 279,374 265,368 264,365 255,359 239,357",
+                        
+                        action:() => {
+                            gotoScene("flywheel")
+                        }
+                    },
+                    {
+                        label:"Examine Console",
+    
+                        points:
+                        "1023,348 1358,335 1370,344 1364,685 1318,723 963,667 963,587 960,583 957,564",
+                        
+                        action:() => {
+                            gotoScene("console")
+                        }
+                    },
+                  ],
+  
+                  rumble: 0.2,
+              },
+              
+              flywheel:{
+                  image:
+                  "assets/graphics/rooms/12.png",
+  
+                  parent: "main",
+  
+                  rumble: 0.2,
+              },
+              
+              console:{
+  
+                  image:
+                  "assets/graphics/rooms/11.png",
+  
+                  parent: "main",
+  
+                  rumble: 0.2,
+                  
+                  inputs: [
+                    {
+                        id:"rpm",
+            
+                        x:800,
+                        y:300,
+            
+                        width:330,
+            
+                        maxLength:5,
+            
+                        placeholder:"..."
+                    },  
+                  ],
+                  
+                  hotspots: [
+                    {
+                      label: "Run flywheel",
+                      points: "850,422 1078,422 1080,491 849,489",
+                      action:() => {
+                        playSound("chink");
+                        
+                        const rpm =
+                            getInputValue("rpm");
+                        
+                        const value =
+                            Number(rpm);
+                            
+                        if (rpm.trim() === "" || Number.isNaN(value) || value < 0 || value > 200) {
+                          showText("Invalid Value");
+                        } else {
+                          // Valid value
+                          playSound("generator_start");
+                          if (Math.round(value) === 45) {
+                            setTimeout(() => {
+                              gotoScene("mainOn");
+                              game.flags.flywheelOn = true;
+                              showText("Flywheel activated");
+                            }, 3000);
+                          } else {
+                            rumble(value / 25, 3000);
+                            showText("Flywheel activated");
+                            setTimeout(() => {
+                              playSound("generator_fail");
+                              showText("Flywheel failed");
+                            }, 3000);
+                            
+                          }
+                        }
+                      }
+                    }  
+                  ],
+              },
+              
+              mainOn:{
+                  ambient: "assets/audio/generator_ambience.mp3",
+  
+                  image:
+                  "assets/graphics/rooms/13.png",
+  
+                  hotspots:[
+                    {
+                        label:"Try the door",
+    
+                        points:
+                        "1472,202 1504,167 1716,142 1749,175 1748,616 1723,632 1708,650 1698,670 1689,674 1490,652 1470,630",
+                        
+                        action:() => {
+                          playSound("switch_click");
+                          gotoRoom("gate", "main");
+                        }
+                    },    
+                  ],
+  
+                  rumble: 1.5,
+              }
+  
+          }
+  
+      },
+      
+      gate: {
+        scenes: {
+          main:{
+            ambient: "assets/audio/empty_ambience.mp3",
+            ambientEvents:[
+              {
+                  sound:"metal_creaks",
+      
+                  min:100000,
+                  max:200000
+              },
+            ],
+          
+            image:
+            "assets/graphics/rooms/20.png",
+          
+            hotspots:[
+              {
+                label: "Examine table",
+                points:
+                  "0,649 13,647 14,643 30,643 30,632 35,624 44,623 54,627 82,629 96,629 99,631 101,633 100,638 114,639 99,529 104,524 137,528 147,528 147,522 151,521 154,522 157,528 194,533 204,592 209,593 234,598 236,606 244,604 249,613 249,623 255,623 282,623 287,628 290,633 301,633 308,634 309,638 311,644 346,651 347,669 100,677 57,680 0,673",
+                action: () => {
+                  gotoScene("table");
+                }
+              },
+              {
+                label: "Explore other room",
+                points:
+                  "548,330 539,588 534,589 531,741 412,756 427,305",
+                action: () => {
+                  gotoScene("test_room");
+                }
+              },
+              {
+                label: "Examine console",
+                points:
+                  "1475,1077 1463,782 1622,578 1919,564 1917,1076",
+                action: () => {
+                  gotoScene("console_main");
+                }
+              },
+            ],
+          
+            rumble: 0.2,
+          },
+          mainOpen:{
+            ambient: "assets/audio/empty_ambience.mp3",
+            ambientEvents:[
+              {
+                  sound:"metal_creaks",
+      
+                  min:100000,
+                  max:200000
+              },
+            ],
+          
+            image:
+            "assets/graphics/rooms/25.png",
+          
+            hotspots:[
+              {
+                label: "Enter next room",
+                points:
+                  "885,741 878,730 884,317 928,294 1371,209 1441,220 1464,761 1453,775 1452,782 1322,772 1319,778",
+                action: () => {
+                  gotoRoom("pressure_room", "main");
+                  // gotoRoom("final", "main");
+                }
+              },
+            ],
+          
+            rumble: 0.2,
+          },
+          table:{
+            ambient: "assets/audio/empty_ambience.mp3",
+          
+            image:
+            "assets/graphics/rooms/21.png",
+          
+            parent: "main",
+          
+            hotspots:[
+            ],
+          
+            rumble: 0.2,
+          },
+          console_main:{
+            ambient: "assets/audio/empty_ambience.mp3",
+          
+            image:
+            "assets/graphics/rooms/22.png",
+            
+            parent: "main",
+          
+            inputs: [
+              {
+                  id:"force",
+      
+                  x:650,
+                  y:565,
+      
+                  width:570,
+      
+                  maxLength:5,
+      
+                  placeholder: "",
+              },  
+            ],
+          
+            hotspots:[
+              {
+                label: "Enter force",
+                points:
+                  "711,714 717,707 1136,707 1142,714 1145,789 1140,794 717,794 711,790",
+                action: () => {
+                  // Open door here
+                  playSound("chink");
+                  const force = getInputValue("force");
+                      
+                  const value = Number(force);
+                  
+                  if (force.trim() === "" || Number.isNaN(value) || value < 0 || value > 50000) {
+                    showText("Invalid Value");
+                  } else {
+                    // Try to open the door
+                    const targetValue = 2775;
+                    const tolerance = 30;
+                    rumble(0.5, 4000);
+                    showText("Bulkhead opening...");
+                    if (Math.abs(value - targetValue) > tolerance) {
+                      // Wrong value
+                      setTimeout(() => {
+                        showText("Operation aborted due to structural overload.");
+                      }, 4000);
+                    } else {
+                      playSound("gate_open");
+                      setTimeout(() => {
+                        showText("Operation successful.")
+                        gotoScene("mainOpen");
+                      }, 4000);
+                    }
+                  }
+                  
+                }
+              },
+            ],
+          
+            rumble: 0.2,
+          },
+          test_room:{
+            ambient: "assets/audio/empty_ambience.mp3",
+          
+            image:
+            "assets/graphics/rooms/23.png",
+          
+            hotspots:[
+              {
+                label: "Return to main room",
+                points:
+                  "168,152 197,134 528,172 556,209 558,773 525,811 187,883 165,868",
+                action: () => {
+                  gotoScene("main");
+                }
+              },
+              {
+                label: "Test console",
+                points:
+                  "1302,1079 1302,926 1298,924 1297,896 1382,840 1487,632 1490,627 1499,623 1521,622 1885,658 1898,663 1905,672 1903,688 1902,1046 1902,1061 1903,1077",
+                action: () => {
+                  gotoScene("test_console");
+                }
+              },
+            ],
+          
+            rumble: 0.2,
+          },
+          test_console:{
+            ambient: "assets/audio/empty_ambience.mp3",
+          
+            parent: "test_room",
+            
+            inputs: [
+              {
+                  id:"test_force",
+      
+                  x:600,
+                  y:445,
+      
+                  width:500,
+      
+                  maxLength:4,
+      
+                  placeholder:"..."
+              },  
+            ],
+          
+            image:
+            "assets/graphics/rooms/24.png",
+          
+            hotspots:[
+              {
+                label: "Run test",
+                points:
+                  "1352,771 1356,768 1748,767 1752,771 1755,849 1749,853 1357,854 1352,849",
+                action: () => {
+                  playSound("chink");
+                  const inputForce = getInputValue("test_force");
+                      
+                  const value = Number(inputForce);
+                  
+                  if (inputForce.trim() === "" || Number.isNaN(value) || value < 0 || value > 2000) {
+                    showText("Invalid Value");
+                  } else {
+                    // Show test output
+                    const mass = 100; // kg
+                    const gravity = 9.8;
+                    const mu = 0.3;
+                    
+                    let acceleration = (value - mu * mass * gravity) / (mass); 
+                    
+                    acceleration = acceleration > 0 ? acceleration : 0;
+                    
+                    showOutput({
+                        text:
+                            acceleration,
+                        x:940,
+                        y:820
+                    });
+                  }
+                }
+              },
+            ],
+          
+            rumble: 0.2,
+          },
+        }
+      },
+      
+      pressure_room: {
+        scenes: {
+          main:{
+            ambient: "assets/audio/ventilation_ambience.ogg",
+          
+            image:
+            "assets/graphics/rooms/30.png",
+          
+            hotspots:[
+              {
+                points: "648,122 646,132 648,136 649,148 643,159 641,169 640,191 676,228 677,605 675,607 674,619 627,631 625,666 642,730 665,730 668,734 670,737 677,738 681,741 731,749 753,749 779,751 795,749 848,751 893,751 937,750 1003,747 1044,741 1074,733 1091,719 1093,671 1087,665 1074,661 1071,637 1065,630 1054,627 1047,627 1039,623 1029,622 1025,605 1027,224 1027,232 1035,231 1047,223 1054,214 1063,201 1067,190 1068,180 1065,169 1060,159 1056,156 1056,149 1060,144 1061,134 1060,122 1053,110 1042,97 1022,84 1005,73 975,61 942,50 901,41 863,38 818,39 774,43 731,55 698,68 680,77 659,93 652,105",
+                label: "Take a closer look",
+                action: () => {
+                  gotoScene("cooler");
+                }
+              },
+              {
+                points: "337,592 503,591 565,591 573,591 597,668 565,672 556,678 562,710 545,716 383,745",
+                label: "Examine console",
+                action: () => {
+                  gotoScene("console");
+                }
+              },
+              {
+                points: "1275,439 1445,434 1448,617 1279,617 1275,615",
+                label: "Approach elevator",
+                action: () => {
+                  gotoScene("elevator_door");
+                }
+              },
+              {
+                points: "1,803 35,797 50,854 1,865",
+                label: "???",
+                action: () => {
+                  gotoScene("harry");
+                }
+              },
+              {
+                points: "7,921 201,970 216,973 227,972 236,972 777,769 759,768 767,761 748,761 741,759 731,762 708,757 708,756 700,755 688,757 683,756 683,749 682,743 679,737 669,738 669,733 662,730 636,729 628,731 625,764 622,765 624,761 624,755 624,744 618,741 612,742 610,740 576,740 571,743 570,747 565,747 557,751 555,758 556,771 561,776 376,824 368,812 362,808 357,816 354,824 353,828 347,833",
+                label: "Examine table",
+                action: () => {
+                  gotoScene("table");
+                }  
+              },
+            ],
+          
+            rumble: 0.1,
+          },
+          mainOn:{
+            ambient: "assets/audio/water_ambience.mp3",
+          
+            image:
+            "assets/graphics/rooms/35.png",
+          
+            hotspots:[
+              {
+                points: "1275,439 1445,434 1448,617 1279,617 1275,615",
+                label: "Approach elevator",
+                action: () => {
+                  gotoScene("elevator_on");
+                }
+              },
+            ],
+          
+            rumble: 0.25,
+          },
+          console:{
+            ambient: "assets/audio/ventilation_ambience.ogg",
+          
+            parent: "main",
+          
+            image:
+            "assets/graphics/rooms/31.png",
+          
+            inputs: [
+              {
+                  id:"volume",
+      
+                  x:655,
+                  y:580,
+      
+                  width:480,
+      
+                  maxLength:4,
+      
+                  placeholder:"..."
+              },  
+            ],
+          
+            hotspots:[
+              {
+                points: "1140,823 1133,827 1134,910 1140,916 1281,915 1286,910 1286,828 1281,821",
+                label: "Set coolant volume",
+                action: () => {
+                  playSound("chink");
+                  const input = getInputValue("volume");
+                  const raw = input.trim();
+                  const answer = Number(raw);
+                  
+                  if (raw === "" || !isFinite(answer) || answer === 0 || answer > 18.5) {
+                      showText("Invalid input");
+                  }
+                  else {
+                    showText("Initializing cooler");
+                    playSound("liquid_flow");
+                    rumble(0.5, 4000);
+                    setTimeout(() => {
+                      if (Math.abs(answer - 9.50) <= 0.03) {
+                          playSound("beep");
+                          showText("Coolant flow activated");
+                          gotoScene("mainOn");
+                      }
+                      else {
+                        playSound("warning");
+                        if (answer < 9.50) {
+                            showText("Insufficient pressure");
+                        }
+                        else {
+                            showText("Pressure exceeds target");
+                        }
+                      }
+                    }, 4000);
+                  }
+                },
+              },
+            ],
+          
+            rumble: 0.1,
+          },
+          table:{
+            ambient: "assets/audio/ventilation_ambience.ogg",
+          
+            parent: "main",
+          
+            image:
+            "assets/graphics/rooms/33.png",
+          
+            hotspots:[
+            ],
+          
+            rumble: 0.1,
+          },
+          elevator_door:{
+            ambient: "assets/audio/ventilation_ambience.ogg",
+          
+            parent: "main",
+          
+            image:
+            "assets/graphics/rooms/34.png",
+          
+            hotspots:[
+            ],
+          
+            rumble: 0.2,
+          },
+          elevator_on:{
+            ambient: "assets/audio/water_ambience.mp3",
+          
+            parent: "mainOn",
+          
+            image:
+            "assets/graphics/rooms/36.png",
+          
+            hotspots:[
+              {
+                points:"754,332 1174,334 1178,939 750,939",
+                label: "Enter elevator",
+                action: () => {
+                  gotoRoom("elevator", "main");
+                },
+              },
+            ],
+          
+            rumble: 0.3,
+          },
+          cooler:{
+            ambient: "assets/audio/ventilation_ambience.ogg",
+          
+            parent: "main",
+          
+            image:
+            "assets/graphics/rooms/32.png",
+          
+            hotspots:[
+            ],
+          
+            rumble: 0.1,
+          },
+          harry:{
+            ambient: "assets/audio/ventilation_ambience.ogg",
+          
+            parent: "main",
+          
+            image:
+            "assets/graphics/rooms/39.jpg",
+          
+            rumble: 2,
+          },
+        }
+      },
+      
+      elevator: {
+        scenes: {
+          main:{
+            ambient: "assets/audio/elevator_ambience.mp3",
+          
+            image:
+            "assets/graphics/rooms/40.png",
+          
+            hotspots:[
+              
+            ],
+          
+            rumble: 0.4,
+          },
+        }
+      },
+      
+      final: {
+        scenes: {
+          main:{
+            ambient: "assets/audio/ethereal_ambience.mp3",
+          
+            image:
+            "assets/graphics/rooms/100.png",
+          
+            hotspots:[
+              {
+                label: "Take a closer look",
+                points: "1345,850 1348,877 1373,880 1375,891 1431,908 1456,899 1454,890 1501,877 1492,802 1456,797 1424,799 1428,847 1402,839 1388,843",
+                action: () => {
+                  gotoScene("frozen_dude");
+                  setTimeout(() => {playSound("chime");}, 300);
+                },
+              },
+            ],
+          
+            rumble: 0.3,
+          },
+          frozen_dude: {
+            image:
+            "assets/graphics/rooms/101.png",
+          
+            hotspots:[
+              {
+                label: "Examine recorder",
+                points: "1005,595 1062,469 1066,468 1133,487 1146,504 1114,576 1100,598 1092,608 1078,611 1069,614 1059,613 1064,608 1068,599 1080,593 1087,588 1091,578 1094,568 1087,562 1077,565 1066,573 1058,578 1057,584 1046,586 1042,592 1033,594 1028,597 1023,599 1020,602 1010,602",
+                action: () => {
+                  gotoScene("recorder");
+                },
+              },
+            ],
+          
+            rumble: 0.2,
+          },
+          recorder: {
+            image:
+            "assets/graphics/rooms/102.png",
+          
+            hotspots:[
+              {
+                label: "Play",
+                points: "985,609 997,597 1008,592 1025,589 1042,589 1058,591 1074,598 1087,608 1097,623 1097,643 1092,651 1082,663 1065,671 1045,675 1023,674 1003,668 987,659 980,648 977,636 977,623 978,616",
+                action: () => {
+                  playSound("chink");
+                  // gotoScene("recorder");
+                },
+              },
+            ],
+          
+            rumble: 0.1,
+          },
+        }
+      },
+  
+  };
+  
+  /* ======================
+     RENDER -> EVERYTHING COMES TOGETHER
+  ====================== */
+  function renderScene(){
+  
+      const room =
+          rooms[game.currentRoom];
+  
+      const scene =
+          room.scenes[game.currentScene];
+  
+      document
+          .getElementById("background")
+          .src =
+          scene.image;
+  
+      buildHotspots(
+          scene.hotspots || []
+      );
+  
+      // VFX
+      buildLights(
+          scene.lights || []
+      );
+  
+      roomRumble =
+      scene.rumble || 0;
+  
+      // UI setup
+      clearUI();
+      hideOutput();
+      // Back button
+      if(scene.parent){
+          document
+              .getElementById("ui")
+              .appendChild(
+      
+                  createButton({
+      
+                      text:"Back",
+      
+                      x:20,
+      
+                      y:20,
+      
+                      onClick:() =>
+                          gotoScene(
+                              scene.parent
+                          )
+      
+                  })
+      
+              );
+      }
+      buildButtons(
+          scene.buttons || []
+      );
+      
+      buildInputs(
+          scene.inputs || []
+      );
+  
+      // SFX
+      setAmbient(
+        scene.ambient || ""
+      );
+      
+      startAmbientEvents(
+        scene.ambientEvents || []
+      );
+  }
+  
+  /* ======================
+     HOTSPOTS
+  ====================== */
+  function buildHotspots(list){
+  
+      const svg =
+          document.getElementById(
+              "hotspots"
+          );
+  
+      svg.innerHTML = "";
+  
+      list.forEach(h => {
+  
+          const poly =
+              document.createElementNS(
+                  "http://www.w3.org/2000/svg",
+                  "polygon"
+              );
+  
+          poly.setAttribute(
+              "points",
+              h.points
+          );
+  
+          poly.setAttribute(
+              "class",
+              "hotspot"
+          );
+  
+          poly.addEventListener(
+              "mouseenter",
+              () => {
+                  if (h.label) {
+                      tooltip.style.display =
+                          "block";
+  
+                      tooltip.textContent =
+                          h.label;
+                  }
+  
+              }
+          );
+  
+          poly.addEventListener(
+              "mousemove",
+              e => {
+  
+                  tooltip.style.left =
+                      e.clientX + 15 + "px";
+  
+                  tooltip.style.top =
+                      e.clientY + 15 + "px";
+  
+              }
+          );
+  
+          poly.addEventListener(
+              "mouseleave",
+              () => {
+  
+                  tooltip.style.display =
+                      "none";
+  
+              }
+          );
+  
+          poly.addEventListener(
+              "click",
+              h.action
+          );
+  
+          svg.appendChild(poly);
+  
+      });
+  
+  }
+  
+  function buildButtons(list = []){
+  
+      const ui =
+          document.getElementById(
+              "ui"
+          );
+  
+      list.forEach(b => {
+  
+          ui.appendChild(
+  
+              createButton({
+  
+                  text:b.text,
+  
+                  x:b.x,
+  
+                  y:b.y,
+  
+                  onClick:b.action
+  
+              })
+  
+          );
+  
+      });
+  
+  }
+      
+  /* ======================
+     NAVIGATION
+  ====================== */
+  
+  function gotoScene(scene, fadeOutTime){
+      tooltip.style.display =
+                      "none";
+  
+      transition(() => {
+  
+          game.currentScene =
+              scene;
+  
+          renderScene();
+  
+      }, 500, fadeOutTime);
+  
+  }
+  
+  function gotoRoom(room, scene){
+      tooltip.style.display =
+                      "none";
+  
+      transition(() => {
+  
+          game.currentRoom =
+              room;
+  
+          game.currentScene =
+              scene;
+  
+          renderScene();
+  
+      });
+  
+  }
+  
+  /* ======================
+     UI
+  ====================== */
+  
+  const tooltip =
+  document.getElementById(
+      "tooltip"
+  );
+  
+  function showText(text){
+  
+      const msg =
+          document.getElementById(
+              "message"
+          );
+  
+      msg.textContent =
+          text;
+  
+      msg.style.display =
+          "block";
+  
+      setTimeout(() => {
+  
+          msg.style.display =
+              "none";
+  
+      }, 2500);
+  
+  }
+  
+  function createButton({
+  
+      text,
+      x,
+      y,
+      onClick
+  
+  }){
+  
+      const btn =
+          document.createElement(
+              "button"
+          );
+  
+      btn.className =
+          "uiButton";
+  
+      btn.textContent =
+          text;
+  
+      btn.style.left =
+          sceneX(x);
+      
+      btn.style.top =
+          sceneY(y);
+  
+      btn.onclick =
+          onClick;
+  
+      return btn;
+  
+  }
+  
+  function buildInputs(list = []){
+  
+      const ui =
+          document.getElementById(
+              "ui"
+          );
+  
+      list.forEach(data => {
+  
+          const input =
+              document.createElement(
+                  "input"
+              );
+  
+          input.className =
+              "uiInput";
+  
+          input.id =
+              data.id;
+  
+          input.type =
+              data.type || "text";
+  
+          input.placeholder =
+              data.placeholder || "";
+  
+          input.maxLength =
+              data.maxLength || 20;
+  
+          input.value =
+              data.value || "";
+  
+          input.style.left =
+              sceneX(data.x);
+          
+          input.style.top =
+              sceneY(data.y);
+  
+          input.style.width =
+            sceneWidth(
+                data.width || 200
+            );
+  
+          ui.appendChild(
+              input
+          );
+  
+      });
+  
+  }
+  
+  function getInputValue(id){
+  
+      const input =
+          document.getElementById(id);
+  
+      return input
+          ? input.value
+          : "";
+  }
+  
+  function showOutput({
+  
+      text,
+  
+      x = 960,
+  
+      y = 540,
+  
+      duration = 0
+  
+  }){
+  
+      const output =
+          document.getElementById(
+              "output"
+          );
+  
+      output.textContent =
+          text;
+  
+      output.style.left =
+          sceneX(x);
+  
+      output.style.top =
+          sceneY(y);
+  
+      output.style.display =
+          "block";
+  
+      if(duration > 0){
+  
+          setTimeout(
+              hideOutput,
+              duration
+          );
+  
+      }
+  
+  }
+  function hideOutput(){
+  
+      document
+          .getElementById(
+              "output"
+          )
+          .style.display =
+          "none";
+  
+  }
+  
+  function clearUI(){
+  
+      document
+          .getElementById("ui")
+          .innerHTML = "";
+  
+  }
+      
+  function sceneX(x){
+  
+      return (x / 1920) * 100 + "%";
+  
+  }
+  function sceneY(y){
+  
+      return (y / 1080) * 100 + "%";
+  
+  }
+  function sceneWidth(w){
+  
+      return (w / 1920) * 100 + "%";
+  
+  }
+  
+  /* ======================
+     LIGHTING
+  ====================== */
+  
+  const activeLights = [];
+  
+  function buildLights(list = []){
+  
+      const container =
+          document.getElementById(
+              "lights"
+          );
+  
+      container.innerHTML = "";
+  
+      activeLights.length = 0;
+  
+      list.forEach(data => {
+  
+          const light =
+              document.createElement(
+                  "div"
+              );
+  
+          light.className =
+              "light";
+  
+          light.style.left =
+              data.x + "%";
+  
+          light.style.top =
+              data.y + "%";
+  
+          light.style.width =
+              data.size + "px";
+  
+          light.style.height =
+              data.size + "px";
+  
+          light.style.background =
+  
+              `radial-gradient(
+                  circle,
+                  ${data.color},
+                  transparent 70%
+              )`;
+  
+          container.appendChild(
+              light
+          );
+  
+          activeLights.push({
+  
+              element:light,
+  
+              flicker:data.flicker
+  
+          });
+  
+      });
+  
+  }
+  
+  /* ======================
+     RUMBLE SYSTEM
+  ====================== */
+  
+  let roomRumble = 0;
+  
+  let tempRumble = 0;
+  
+  function rumble(
+      strength = 10,
+      duration = 500
+  ){
+  
+      tempRumble = strength;
+  
+      setTimeout(() => {
+  
+          tempRumble = 0;
+  
+      }, duration);
+  
+  }
+  
+  function updateRumble(){
+  
+      const scene =
+          document.getElementById(
+              "scene"
+          );
+  
+      const strength =
+  
+          roomRumble * 3 +
+  
+          tempRumble;
+  
+      if(strength > 0){
+  
+          const x =
+  
+              (Math.random()-0.5)
+              * strength;
+  
+          const y =
+  
+              (Math.random()-0.5)
+              * strength;
+  
+          scene.style.transform =
+  
+              `translate(
+                  ${x}px,
+                  ${y}px
+              )`;
+  
+      }
+      else{
+  
+          scene.style.transform =
+              "";
+  
+      }
+  
+      requestAnimationFrame(
+          updateRumble
+      );
+  
+  }
+  
+  setInterval(() => {
+  
+      activeLights.forEach(
+              light => {
+      
+                  if(
+                      !light.flicker
+                  ) return;
+      
+                  light.element.style.opacity =
+                      0.8 +
+                      Math.random()*0.2;
+      
+              }
+          );
+      },100);
+  
+  updateRumble();
+  
+  /* ======================
+     TRANSITIONS
+  ====================== */
+      
+  function transition(
+      callback,
+      fadeOutTime = 500,
+      fadeInTime = 500
+  ){
+  
+      const fade =
+          document.getElementById(
+              "fade"
+          );
+  
+      fade.style.transition =
+          `opacity ${fadeOutTime}ms`;
+  
+      fade.style.opacity = 1;
+  
+      setTimeout(() => {
+  
+          callback();
+  
+          fade.style.transition =
+              `opacity ${fadeInTime}ms`;
+  
+          fade.style.opacity = 0;
+  
+      }, fadeOutTime);
+  
+  }
+  function wait(ms){
+  
+      return new Promise(
+          resolve =>
+              setTimeout(
+                  resolve,
+                  ms
+              )
+      );
+  
+  }
+  
+  /* ======================
+     SAVE
+  ====================== */
+  
+  function saveGame(){
+  
+      localStorage.setItem(
+          "icarusSave",
+          JSON.stringify(game)
+      );
+  
+  }
+  
+  function loadGame(){
+  
+      const save =
+          localStorage.getItem(
+              "icarusSave"
+          );
+  
+      if(save){
+  
+          Object.assign(
+              game,
+              JSON.parse(save)
+          );
+  
+      }
+  
+  }
+  
+  /* ======================
+     START
+  ====================== */
+  // Menu ambience
+  const menuAmbience = new Audio(
+    "assets/audio/menu_ambience.mp3"
+  );
+  
+  menuAmbience.loop = true;
+  // menuAmbience.volume = 0.4;
+  
+  document
+.getElementById("audioUnlock")
+.addEventListener(
+    "click",
+    () => {
+
+        // unlock audio
+        ambientPlayer.play()
+            .then(() => {
+
+                ambientPlayer.pause();
+                ambientPlayer.currentTime = 0;
+
+            })
+            .catch(() => {});
+
+        playSound("beep");
+
+        const sn = document
+            .getElementById("audioUnlock");
+        sn.style.transition =
+                "opacity 3s";
+        
+            sn.style.opacity = 0;
+            menuAmbience.play();
+            setTimeout(() => {
+        
+                sn.remove();
+        
+            }, 3000);
+
+
+    },
+    { once:true }
+);
+
+  document
+.getElementById("startButton")
+.addEventListener("click", () => {
+
+    playSound("beep");
+
+    const menu =
+        document.getElementById(
+            "mainMenu"
+        );
+
+    /* fade ambience */
+
+    const fadeAudio =
+        setInterval(() => {
+
+            menuAmbience.volume -= 0.02;
+
+            if(menuAmbience.volume <= 0){
+
+                menuAmbience.pause();
+
+                menuAmbience.currentTime = 0;
+
+                clearInterval(fadeAudio);
+
+            }
+
+        }, 30);
+
+    menu.style.transition =
+        "opacity 2s";
+
+    menu.style.opacity = 0;
+
+    setTimeout(() => {
+
+        menu.remove();
+
+        gotoRoom(game.currentRoom, game.currentScene);
+
+    }, 2000);
+
+});
+  
+  /* ======================
+     HOTSPOT EDITOR
+  ====================== */
+  
+  let editorMode = false;
+  let editorPoints = [];
+  
+  document.addEventListener("keydown", e => {
+  
+      if(e.key.toLowerCase() === "h"){
+  
+          editorMode = !editorMode;
+  
+          editorPoints = [];
+  
+          console.clear();
+  
+          console.log(
+              editorMode
+              ? "HOTSPOT MODE ON"
+              : "HOTSPOT MODE OFF"
+          );
+  
+          drawEditor();
+  
+      }
+  
+      if(!editorMode) return;
+  
+      if(e.key === "Escape"){
+  
+          editorPoints = [];
+          drawEditor();
+  
+      }
+  
+      if(e.key === "Enter"){
+  
+          if(editorPoints.length < 3)
+              return;
+  
+          const output =
+              editorPoints
+                  .map(
+                      p => `${Math.round(p.x)},${Math.round(p.y)}`
+                  )
+                  .join(" ");
+  
+          console.log("");
+  
+          console.log("COPY THIS:");
+  
+          console.log(
+              `"${output}"`
+          );
+  
+          console.log("");
+  
+          editorPoints = [];
+  
+          drawEditor();
+  
+      }
+  
+  });
+  
+  /* ======================
+     SVG CLICK CAPTURE
+  ====================== */
+  
+  document.getElementById("hotspots")
+  .addEventListener("click", e => {
+  
+      if(!editorMode)
+          return;
+  
+      const svg =
+          document.getElementById(
+              "hotspots"
+          );
+  
+      const pt =
+          svg.createSVGPoint();
+  
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+  
+      const svgPoint =
+          pt.matrixTransform(
+              svg
+              .getScreenCTM()
+              .inverse()
+          );
+  
+      editorPoints.push({
+  
+          x: svgPoint.x,
+          y: svgPoint.y
+  
+      });
+  
+      drawEditor();
+  
+  });
+  
+      
+  /* ======================
+     DRAW EDITOR
+  ====================== */
+  
+  function drawEditor(){
+  
+      const svg =
+          document.getElementById(
+              "hotspots"
+          );
+  
+      svg
+      .querySelectorAll(
+          ".editor-temp"
+      )
+      .forEach(
+          e => e.remove()
+      );
+  
+      if(
+          !editorMode ||
+          editorPoints.length === 0
+      )
+          return;
+  
+      const poly =
+          document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "polygon"
+          );
+  
+      poly.setAttribute(
+  
+          "points",
+  
+          editorPoints
+          .map(
+              p => `${p.x},${p.y}`
+          )
+          .join(" ")
+  
+      );
+  
+      poly.setAttribute(
+          "class",
+          "editor-temp"
+      );
+  
+      poly.setAttribute(
+          "fill",
+          "rgba(0,255,0,.2)"
+      );
+  
+      poly.setAttribute(
+          "stroke",
+          "lime"
+      );
+  
+      poly.setAttribute(
+          "stroke-width",
+          "3"
+      );
+  
+      svg.appendChild(poly);
+  
+      editorPoints.forEach(p => {
+  
+          const circle =
+              document.createElementNS(
+                  "http://www.w3.org/2000/svg",
+                  "circle"
+              );
+  
+          circle.setAttribute(
+              "class",
+              "editor-temp"
+          );
+  
+          circle.setAttribute(
+              "cx",
+              p.x
+          );
+  
+          circle.setAttribute(
+              "cy",
+              p.y
+          );
+  
+          circle.setAttribute(
+              "r",
+              5
+          );
+  
+          circle.setAttribute(
+              "fill",
+              "red"
+          );
+  
+          svg.appendChild(
+              circle
+          );
+  
+      });
+  
+  }
+  
+  let coordMode = false;
+  
+  document.addEventListener("keydown", e => {
+  
+      if(e.key.toLowerCase() === "p"){
+  
+          coordMode = !coordMode;
+  
+          console.log(
+              coordMode
+              ? "COORD MODE ON"
+              : "COORD MODE OFF"
+          );
+  
+      }
+  
+  });
+  
+  document.getElementById("hotspots")
+  .addEventListener("click", e => {
+  
+      if(!coordMode)
+          return;
+  
+      const rect =
+          e.currentTarget
+          .getBoundingClientRect();
+  
+      const x =
+          ((e.clientX - rect.left)
+          / rect.width * 100)
+          .toFixed(1);
+  
+      const y =
+          ((e.clientY - rect.top)
+          / rect.height * 100)
+          .toFixed(1);
+  
+      console.log(
+          `x:${x}% y:${y}%`
+      );
+  
+  });
+      
+  </script>
+  
+  </body>
+  </html>
